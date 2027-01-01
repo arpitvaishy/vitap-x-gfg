@@ -779,61 +779,87 @@
   }
   @media (max-width:560px){.slot{grid-template-columns:1fr}}
 
+  /* ---------- Roulette spin: lever, blur, lights, confetti ---------- */
+  .spinner-right{position:relative;overflow:hidden}
+  .lever{
+    position:relative;width:48px;height:104px;flex:0 0 auto;background:none;border:none;cursor:pointer;
+    padding:0;-webkit-tap-highlight-color:transparent;
+  }
+  .lever-track{
+    position:absolute;left:50%;top:8px;bottom:8px;width:14px;transform:translateX(-50%);
+    background:#121212;border:3px solid var(--border);border-radius:999px;
+    box-shadow:3px 3px 0 rgba(0,0,0,.35);
+  }
+  .lever-arm{
+    position:absolute;left:50%;top:6px;width:8px;height:64px;margin-left:-4px;
+    background:var(--ink);border-radius:999px;transform-origin:50% 100%;
+    transition:transform .16s cubic-bezier(.5,0,.8,.4);
+  }
+  .lever-knob{
+    position:absolute;left:50%;top:-6px;width:34px;height:34px;margin-left:-17px;border-radius:50%;
+    background:var(--green);border:3.5px solid var(--border);
+    box-shadow:4px 4px 0 var(--hard);border-radius:10px 4px 11px 5px;transform:rotate(-4deg);
+    transition:transform .16s cubic-bezier(.5,0,.8,.4);
+  }
+  .lever:hover .lever-knob{transform:translateY(5px) rotate(-4deg)}
+  .lever:hover .lever-arm{transform:scaleY(.92)}
+  .lever.pulled .lever-knob{transform:translateY(58px) rotate(3deg);transition-duration:.22s}
+  .lever.pulled .lever-arm{transform:scaleY(.14);transition-duration:.22s}
+  .lever.spring .lever-knob{transition:transform .55s cubic-bezier(.2,1.6,.35,1)}
+  .lever.spring .lever-arm{transition:transform .55s cubic-bezier(.2,1.6,.35,1)}
+  .lever:disabled{cursor:wait;opacity:.75}
+  #spinBtn.pressed{animation:btnPress .34s cubic-bezier(.3,1.4,.4,1)}
+  @keyframes btnPress{
+    0%{transform:translate(0,0) scale(1)}
+    35%{transform:translate(4px,4px) scale(.93) rotate(-1deg)}
+    100%{transform:translate(0,0) scale(1)}
+  }
+  #spinBtn:disabled{animation:spinPulse .7s ease-in-out infinite alternate}
+  @keyframes spinPulse{from{box-shadow:5px 5px 0 var(--hard)}to{box-shadow:9px 9px 0 var(--green-dark,#1E6B34)}}
+  .slot-lights{
+    display:flex;justify-content:space-between;align-items:center;padding:9px 12px;
+    background:var(--green-tint);border:3.5px solid #000;border-radius:10px 4px 11px 5px;
+    box-shadow:5px 5px 0 var(--green);
+  }
+  .slot-lights i{
+    width:12px;height:12px;background:#FFFFFF;border:2.5px solid #000;flex:0 0 auto;
+    box-shadow:2px 2px 0 #000;
+  }
+  .spinner-card.is-spinning .slot-lights i{animation:lightChase .36s steps(1) infinite}
+  .spinner-card.is-spinning .slot-lights i:nth-child(even){animation-delay:.18s}
+  .spinner-card.jackpot .slot-lights i{background:var(--green)}
+  @keyframes lightChase{
+    0%,49%{background:var(--green)}
+    50%,100%{background:#FFFFFF}
+  }
+  .reel-strip{transition:filter .32s ease}
+  .reel-strip.blur{filter:blur(2.6px) saturate(1.25)}
+  .reel-win{transition:box-shadow .25s ease}
+  .spinner-card.is-spinning .reel-win{
+    box-shadow:inset 0 14px 14px -8px rgba(27,27,27,.7),inset 0 -14px 14px -8px rgba(27,27,27,.7),7px 7px 0 var(--green);
+  }
+  .reel-win.landed{animation:reelLand .5s cubic-bezier(.2,1.5,.35,1)}
+  @keyframes reelLand{
+    0%{transform:translateY(0) scale(1)}
+    30%{transform:translateY(3px) scale(.965)}
+    60%{transform:translateY(-3px) scale(1.03) rotate(-.6deg)}
+    100%{transform:translateY(0) scale(1)}
+  }
+  .reel-win.landed{box-shadow:inset 0 10px 12px -8px rgba(27,27,27,.55),inset 0 -10px 12px -8px rgba(27,27,27,.55),8px 8px 0 var(--green)}
+  .reel.landed .reel-label{animation:labelWiggle .5s ease}
+  @keyframes labelWiggle{0%,100%{rotate:0deg}30%{rotate:-7deg}65%{rotate:5deg}}
+  .spin-out.show{animation:resultIn .45s cubic-bezier(.2,1.3,.35,1)}
+  @keyframes resultIn{from{opacity:.25;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+  .confetti i{position:absolute;top:38%;left:50%;display:block;border-radius:2px;will-change:transform,opacity}
+  @media (max-width:560px){.lever{height:92px}.lever.pulled .lever-knob{transform:translateY(50px) rotate(3deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .lever-arm,.lever-knob,.reel-strip{transition:none}
+    #spinBtn.pressed,#spinBtn:disabled,.spinner-card.is-spinning .slot-lights i,
+    .reel-win.landed,.reel.landed .reel-label,.spin-out.show{animation:none}
+    .confetti{display:none}
+  }
 
-  /* ---------- Team: core roster seats ---------- */
-  .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:52px;align-items:start}
-  .team-card{
-    position:relative;border:3.5px solid #1B1B1B;border-radius:18px 7px 20px 9px;padding:28px;
-    background:#FFFFFF;color:#1B1B1B;box-shadow:var(--shadow);
-    transition:transform .15s ease,box-shadow .15s ease;overflow:hidden;
-  }
-  .team-card:hover{box-shadow:11px 11px 0 var(--hard)}
-  .team-card .seat{
-    position:absolute;right:12px;top:2px;font-family:"Archivo Black",sans-serif;font-size:3.4rem;line-height:1;
-    color:transparent;-webkit-text-stroke:2px rgba(27,27,27,.28);pointer-events:none;user-select:none;
-  }
-  .team-ava{
-    width:62px;height:62px;display:flex;align-items:center;justify-content:center;
-    font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem;
-    background:#121212;color:#97C6A3;border:3px solid #1B1B1B;border-radius:14px 5px 15px 6px;
-    box-shadow:3px 3px 0 var(--green);transform:rotate(-4deg);margin-bottom:20px;
-  }
-  .team-card h3{font-size:1.35rem;position:relative}
-  .team-name{font-family:"Caveat",cursive;font-weight:700;font-size:1.45rem;line-height:1.1;color:#1E6B34;margin:6px 0 10px}
-  .team-card p.owns{font-size:.98rem;position:relative}
-  .team-card .tag{
-    display:inline-block;margin-top:18px;font-family:"JetBrains Mono",monospace;font-size:.72rem;font-weight:700;
-    text-transform:uppercase;letter-spacing:.08em;background:var(--green-tint);border:2.5px solid #1B1B1B;
-    border-radius:999px;padding:3px 11px;transform:rotate(-2deg);
-  }
-  .team-card:nth-child(1){background:var(--green);color:#FFFFFF;transform:rotate(-1.2deg)}
-  .team-card:nth-child(1) .seat{-webkit-text-stroke-color:rgba(255,255,255,.4)}
-  .team-card:nth-child(1) .team-ava{background:#FFFFFF;color:#1E6B34;box-shadow:3px 3px 0 #121212}
-  .team-card:nth-child(1) .team-name{color:#E8F5EC}
-  .team-card:nth-child(1) .tag{background:#FFFFFF}
-  .team-card:nth-child(2){background:var(--green-tint);transform:rotate(.9deg) translateY(22px)}
-  .team-card:nth-child(3){transform:rotate(-.7deg)}
-  .team-card:nth-child(4){background:var(--green-mid);transform:rotate(1deg)}
-  .team-card:nth-child(5){transform:rotate(-1deg) translateY(22px)}
-  .team-card:nth-child(6){background:#121212;color:#FFFFFF;transform:rotate(.8deg)}
-  .team-card:nth-child(6) .seat{-webkit-text-stroke-color:rgba(151,198,163,.5)}
-  .team-card:nth-child(6) .team-ava{background:var(--green);color:#FFFFFF;box-shadow:3px 3px 0 var(--green-tint)}
-  .team-card:nth-child(6) .team-name{color:#97C6A3}
-  .team-card:nth-child(6) .tag{background:#1E1E1E;color:#E8F5EC;border-color:#E8F5EC}
-  .team-card.rv.in:nth-child(1){transform:rotate(-1.2deg)}
-  .team-card.rv.in:nth-child(2){transform:rotate(.9deg) translateY(22px)}
-  .team-card.rv.in:nth-child(3){transform:rotate(-.7deg)}
-  .team-card.rv.in:nth-child(4){transform:rotate(1deg)}
-  .team-card.rv.in:nth-child(5){transform:rotate(-1deg) translateY(22px)}
-  .team-card.rv.in:nth-child(6){transform:rotate(.8deg)}
-  .team-cta{margin-top:52px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-  .team-cta .hand{font-size:1.5rem}
-  @media (max-width:920px){.team-grid{grid-template-columns:1fr 1fr}}
-  @media (max-width:560px){
-    .team-grid{grid-template-columns:1fr}
-    .team-card:nth-child(n){transform:rotate(-.7deg)}
-    .team-card.rv.in:nth-child(n){transform:rotate(-.7deg)}
-  }
 
   /* ---------- Join: application form + sticky note ---------- */
   #join{
@@ -1068,7 +1094,7 @@
     opacity:0;transition:opacity .25s ease;
   }
   .tilt:hover .glare{opacity:1}
-  .domain,.principle,.team-card{position:relative}
+  .domain,.principle{position:relative}
   .hero-logo{perspective:900px;cursor:pointer}
   .flip-inner{position:relative;aspect-ratio:1;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.85,.3,1.15)}
   .hero-logo:hover .flip-inner,.hero-logo.flipped .flip-inner{transform:rotateY(180deg)}
@@ -1126,11 +1152,11 @@
   .logo-card img,.hero-logo img{aspect-ratio:1}
   h1,.sec-title{text-shadow:3px 3px 0 var(--green-mid),6px 6px 0 color-mix(in srgb,var(--green) 35%,transparent)}
   #domains .sec-title,#identity .sec-title,#join .sec-title{text-shadow:3px 3px 0 var(--green-dark),6px 6px 0 rgba(0,0,0,.45)}
-  .btn,.stat,.domain,.principle,.team-card,.event,.logo-card{transform-style:preserve-3d}
+  .btn,.stat,.domain,.principle,.event,.logo-card{transform-style:preserve-3d}
   .btn{box-shadow:4px 4px 0 var(--hard),8px 8px 0 color-mix(in srgb,var(--green) 45%,transparent)}
-  .domain:hover,.principle:hover,.team-card:hover,.event:hover{box-shadow:6px 6px 0 var(--hard),14px 16px 0 color-mix(in srgb,var(--green) 38%,transparent)}
+  .domain:hover,.principle:hover,.event:hover{box-shadow:6px 6px 0 var(--hard),14px 16px 0 color-mix(in srgb,var(--green) 38%,transparent)}
   #domains,#identity,#events,#join{clip-path:polygon(0 14px,100% 0,100% calc(100% - 14px),0 100%)}
-  .bento,.logo-grid,.team-grid{perspective:1400px}
+  .bento,.logo-grid{perspective:1400px}
   @media (min-width:861px){
     .gitlog{perspective:1300px}
     .event:nth-child(odd){transform:rotate(-.8deg) rotateY(7deg)}
@@ -1225,6 +1251,44 @@
     .lockup,.lockup .pill,.official-card{transform:none!important;transition:none}
     .nav-links.open{animation:none}
   }
+
+  /* ---- QA fixes: cubes, FAQ dark, 500px, spacing, reels ---- */
+  .cube3d{opacity:.32;z-index:0}
+  #domains .wrap,#identity .wrap,#events .wrap{position:relative;z-index:2}
+  /* reel centre dashed line crossed the labels — gone */
+  .reel-win::after{display:none}
+  /* tighten the band between the slot machine and Join */
+  #grind{padding-bottom:30px}
+  #join{margin-top:0}
+  /* FAQ fully themed in dark mode */
+  :root[data-theme="dark"] details{background:#1E1E1E;color:#FFFFFF;border-color:#FFFFFF}
+  :root[data-theme="dark"] summary{color:#FFFFFF}
+  :root[data-theme="dark"] details .answer{color:#E5E5E5}
+  :root[data-theme="dark"] details:nth-child(3) .qnum{background:#121212;color:#E8F5EC;border-color:#FFFFFF}
+  :root[data-theme="dark"] summary .plus{border-color:#FFFFFF}
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]) details{background:#1E1E1E;color:#FFFFFF;border-color:#FFFFFF}
+    :root:not([data-theme="light"]) summary{color:#FFFFFF}
+    :root:not([data-theme="light"]) details .answer{color:#E5E5E5}
+    :root:not([data-theme="light"]) details:nth-child(3) .qnum{background:#121212;color:#E8F5EC;border-color:#FFFFFF}
+    :root:not([data-theme="light"]) summary .plus{border-color:#FFFFFF}
+  }
+  @media (max-width:560px){
+    /* marquee: no bleed/clipping at phone widths */
+    .marquees{overflow:hidden;padding:18px 0 24px;margin-top:30px}
+    .marquee{width:100%;margin-left:0;transform:rotate(-.7deg)}
+    .marquee.alt{transform:rotate(.6deg);margin-top:-10px}
+    .marquee-track span{font-size:.98rem;padding:0 13px}
+    .marquee.alt .marquee-track span{font-size:.8rem}
+    /* hero annotation vs spin badge / logo card */
+    .art-note{display:none}
+    .spin-badge{top:-40px;right:0;width:84px;height:84px}
+    /* back-to-top: smaller, clear of stat numerals */
+    #backTop{right:12px;min-width:46px;min-height:46px;font-size:.95rem;
+      bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .cube3d{opacity:.22}
+    #grind{padding-bottom:18px}
+  }
 </style>
 </head>
 <body>
@@ -1247,7 +1311,6 @@
       <a href="#domains">Domains</a>
       <a href="#tracks">Tracks</a>
       <a href="#events">Events</a>
-      <a href="#team">Team</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="btn pale nav-cta" href="#join" style="min-height:48px;padding:9px 20px">Join us →</a>
@@ -1622,11 +1685,17 @@
           <h2>Can’t decide today’s DSA?</h2>
           <p>Can't pick a topic? Spin. You get a topic, a difficulty and one annoying constraint. Then go solve it — that's the whole deal.</p>
           <div class="lever-row">
+            <button class="lever" id="leverBtn" type="button" aria-label="Pull the lever to spin">
+              <span class="lever-track" aria-hidden="true"></span>
+              <span class="lever-arm" aria-hidden="true"></span>
+              <span class="lever-knob" aria-hidden="true"></span>
+            </button>
             <button class="btn" id="spinBtn" type="button">↻ Spin my grind</button>
-            <span class="note flip">jackpot = actually solving it</span>
+            <span class="note flip">pull it. jackpot = actually solving it</span>
           </div>
         </div>
-        <div class="spinner-right">
+        <div class="spinner-right" id="spinnerRight">
+          <div class="slot-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <div class="slot" aria-hidden="true">
             <div class="reel">
               <span class="reel-label">Topic</span>
@@ -1648,74 +1717,6 @@
           <a href="https://www.geeksforgeeks.org/explore/dsa-step-by-step?difficulty=Basic,Easy,Medium" target="_blank" rel="noopener">Practice on GeeksforGeeks ↗</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- TEAM -->
-  <section id="team">
-    <div class="wrap">
-      <span class="kicker rv rv-l">The core crew</span>
-      <div class="title-row">
-        <h2 class="sec-title rv">Meet the <span class="hl-green">core.</span></h2>
-        <span class="note rv rv-r">solve. build. ship. — that’s the job ↓</span>
-      </div>
-      <p class="sec-sub rv">A small core team runs this chapter. This term's full roster isn't final yet, so some seats below still say TBA. Names go up here as soon as they're announced — no guessing.</p>
-
-      <div class="team-grid">
-        <article class="team-card rv rv-pop" style="--d:0.00s">
-          <span class="seat" aria-hidden="true">01</span>
-          <span class="team-ava" aria-hidden="true">CL</span>
-          <h3>Chapter Lead</h3>
-          <p class="team-name">name dropping soon…</p>
-          <p class="owns">Runs the chapter for the term: the events calendar, faculty coordination, and herding six domains in roughly the same direction.</p>
-          <span class="tag">Roster TBA</span>
-        </article>
-        <article class="team-card rv rv-pop" style="--d:0.07s">
-          <span class="seat" aria-hidden="true">02</span>
-          <span class="team-ava" aria-hidden="true">VL</span>
-          <h3>Vice Lead</h3>
-          <p class="team-name">name dropping soon…</p>
-          <p class="owns">Follow-ups, operations, and making sure a plan on a doc becomes an actual room full of people.</p>
-          <span class="tag">Roster TBA</span>
-        </article>
-        <article class="team-card rv rv-pop" style="--d:0.14s">
-          <span class="seat" aria-hidden="true">03</span>
-          <span class="team-ava" aria-hidden="true">AV</span>
-          <h3>Technical Team</h3>
-          <p class="team-name">Arpit Vaishy</p>
-          <p class="owns">Builds the chapter's web stuff — including this site, which started as a Winter Project 2026–27.</p>
-          <span class="tag">Winter Project 2026–27</span>
-        </article>
-        <article class="team-card rv rv-pop" style="--d:0.21s">
-          <span class="seat" aria-hidden="true">04</span>
-          <span class="team-ava" aria-hidden="true">DL</span>
-          <h3>DSA Lead</h3>
-          <p class="team-name">name dropping soon…</p>
-          <p class="owns">Problem sets, contest prep, and keeping practice going when placement season gets stressful.</p>
-          <span class="tag">Roster TBA</span>
-        </article>
-        <article class="team-card rv rv-pop" style="--d:0.28s">
-          <span class="seat" aria-hidden="true">05</span>
-          <span class="team-ava" aria-hidden="true">EL</span>
-          <h3>Events Lead</h3>
-          <p class="team-name">name dropping soon…</p>
-          <p class="owns">Venues, registrations, sponsors. And on event day, putting out fires nobody else notices.</p>
-          <span class="tag">Roster TBA</span>
-        </article>
-        <article class="team-card rv rv-pop" style="--d:0.35s">
-          <span class="seat" aria-hidden="true">06</span>
-          <span class="team-ava" aria-hidden="true">DM</span>
-          <h3>Design &amp; Media Lead</h3>
-          <p class="team-name">name dropping soon…</p>
-          <p class="owns">Posters, socials and how the chapter looks — the logo all over this page included.</p>
-          <span class="tag">Roster TBA</span>
-        </article>
-      </div>
-
-      <p class="team-cta rv">
-        <span class="hand">want one of these seats next term?</span>
-        <a class="btn" href="#join">Join the chapter →</a>
-      </p>
     </div>
   </section>
 
@@ -2115,7 +2116,7 @@
     });
   });
 
-  /* DSA slot machine */
+  /* DSA slot machine — roulette spin */
   var topics = ["Arrays","Strings","Linked Lists","Stacks & Queues","Trees","Graphs","Dynamic Programming","Binary Search","Heaps","Hashing","Greedy","Backtracking","Bit Manipulation","Sliding Window","Two Pointers"];
   var diffs = ["Basic","Easy","Easy","Medium","Medium","Hard"];
   var twists = [
@@ -2128,23 +2129,29 @@
     ["Paper dry-run", "Draw the dry run on paper. Yes, paper."],
     ["Read editorial", "Finish, then find the editorial’s smarter trick."]
   ];
-  var spinOut = $("#spinOut"), spinBtn = $("#spinBtn"), spinning = false;
+  var spinOut = $("#spinOut"), spinBtn = $("#spinBtn"), leverBtn = $("#leverBtn");
+  var spinnerCard = spinBtn.closest(".spinner-card"), spinnerRight = $("#spinnerRight");
+  var spinning = false;
   var reels = [
-    { el: $("#reelTopic"), pool: topics, dur: 950 },
-    { el: $("#reelLevel"), pool: ["Basic","Easy","Medium","Hard"], dur: 1200 },
-    { el: $("#reelTwist"), pool: twists.map(function(t){ return t[0]; }), dur: 1450 }
+    { el: $("#reelTopic"), pool: topics, dur: 1500 },
+    { el: $("#reelLevel"), pool: ["Basic","Easy","Medium","Hard"], dur: 2050 },
+    { el: $("#reelTwist"), pool: twists.map(function(t){ return t[0]; }), dur: 2600 }
   ];
+  reels.forEach(function(r){ r.win = r.el.parentNode; r.wrap = r.win.parentNode; });
   function pick(a){ return a[Math.floor(Math.random() * a.length)]; }
   function levelClass(v){ return " lv-" + v.toLowerCase(); }
   function setReel(reel, value, isLevel){
+    reel.el.classList.remove("blur");
     reel.el.style.transition = "none";
     reel.el.style.transform = "translateY(0)";
     reel.el.innerHTML = '<div class="reel-item' + (isLevel ? levelClass(value) : "") + '">' + value + "</div>";
   }
   function spinReel(reel, finalValue, isLevel){
-    var seq = [], n = 16 + Math.floor(Math.random() * 6), i;
+    var seq = [], n = 26 + Math.floor(Math.random() * 8), i;
     for (i = 0; i < n; i++) seq.push(pick(reel.pool));
     seq.push(finalValue);
+    reel.win.classList.remove("landed");
+    reel.wrap.classList.remove("landed");
     reel.el.style.transition = "none";
     reel.el.style.transform = "translateY(0)";
     reel.el.innerHTML = seq.map(function(v){
@@ -2152,8 +2159,45 @@
     }).join("");
     /* force reflow so the transition runs from the top */
     void reel.el.offsetHeight;
-    reel.el.style.transition = "transform " + reel.dur + "ms cubic-bezier(.12,.82,.18,1)";
+    reel.el.classList.add("blur");
+    /* long roulette deceleration: fast launch, slow crawl into the stop */
+    reel.el.style.transition = "transform " + reel.dur + "ms cubic-bezier(.07,.72,.1,1)";
     reel.el.style.transform = "translateY(" + (-(seq.length - 1) * 58) + "px)";
+    /* sharpen as it slows, then land with a pop */
+    setTimeout(function(){ reel.el.classList.remove("blur"); }, Math.max(0, reel.dur - 420));
+    setTimeout(function(){
+      reel.win.classList.add("landed");
+      reel.wrap.classList.add("landed");
+    }, reel.dur);
+  }
+  function confettiBurst(big){
+    if (reduced || !spinnerRight) return;
+    var layer = document.createElement("div");
+    layer.className = "confetti";
+    layer.setAttribute("aria-hidden", "true");
+    spinnerRight.appendChild(layer);
+    var colors = ["#2F8D46","#97C6A3","#E8F5EC","#1E6B34","#FFFFFF"];
+    var count = big ? 64 : 40, i;
+    for (i = 0; i < count; i++) {
+      var bit = document.createElement("i");
+      var w = 5 + Math.random() * 6, h = 8 + Math.random() * 9;
+      bit.style.width = w + "px";
+      bit.style.height = h + "px";
+      bit.style.background = colors[i % colors.length];
+      if (Math.random() < .25) bit.style.borderRadius = "50%";
+      layer.appendChild(bit);
+      var angle = Math.random() * Math.PI * 2;
+      var dist = 90 + Math.random() * (big ? 300 : 220);
+      var dx = Math.cos(angle) * dist;
+      var dy = Math.sin(angle) * dist * .62 - 60;
+      var rot = (Math.random() * 720 - 360) + "deg";
+      bit.animate([
+        { transform: "translate(-50%,-50%) rotate(0deg)", opacity: 1 },
+        { transform: "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) rotate(" + rot + ")", opacity: 1, offset: .72 },
+        { transform: "translate(calc(-50% + " + dx * 1.06 + "px), calc(-50% + " + (dy + 150) + "px)) rotate(" + rot + ")", opacity: 0 }
+      ], { duration: 950 + Math.random() * 650, easing: "cubic-bezier(.15,.8,.35,1)", fill: "forwards" });
+    }
+    setTimeout(function(){ layer.remove(); }, 1900);
   }
   function showResult(topic, diff, twist){
     spinOut.innerHTML = '<span class="prompt">$</span> ./todays-grind<br />' +
@@ -2161,8 +2205,21 @@
       'level&nbsp;&nbsp;→ <span class="diff-txt">' + diff + '</span><br />' +
       'twist&nbsp;&nbsp;→ ' + twist[1] + '<br />' +
       '<span class="prompt">$</span> <span class="type-caret"></span>';
+    spinOut.classList.remove("show");
+    void spinOut.offsetHeight;
+    spinOut.classList.add("show");
   }
-  spinBtn.addEventListener("click", function(){
+  function pullLever(){
+    if (!leverBtn || reduced) return;
+    leverBtn.classList.remove("spring");
+    leverBtn.classList.add("pulled");
+    setTimeout(function(){
+      leverBtn.classList.add("spring");
+      leverBtn.classList.remove("pulled");
+      setTimeout(function(){ leverBtn.classList.remove("spring"); }, 600);
+    }, 240);
+  }
+  function doSpin(){
     if (spinning) return;
     var topic = pick(topics), diff = pick(diffs), twist = pick(twists);
     if (reduced) {
@@ -2170,22 +2227,36 @@
       setReel(reels[1], diff, true);
       setReel(reels[2], twist[0], false);
       showResult(topic, diff, twist);
+      spinBtn.textContent = "↻ Spin again";
       return;
     }
     spinning = true;
     spinBtn.disabled = true;
+    if (leverBtn) leverBtn.disabled = true;
     spinBtn.textContent = "↻ Spinning…";
-    spinOut.innerHTML = '<span class="prompt">$</span> ./todays-grind<br /><span style="opacity:.75">Reels rolling…</span> <span class="type-caret"></span>';
+    spinBtn.classList.remove("pressed");
+    void spinBtn.offsetHeight;
+    spinBtn.classList.add("pressed");
+    pullLever();
+    if (spinnerCard) { spinnerCard.classList.remove("jackpot"); spinnerCard.classList.add("is-spinning"); }
+    spinOut.classList.remove("show");
+    spinOut.innerHTML = '<span class="prompt">$</span> ./todays-grind<br /><span style="opacity:.75">Reels rolling… no take-backs.</span> <span class="type-caret"></span>';
     spinReel(reels[0], topic, false);
     spinReel(reels[1], diff, true);
     spinReel(reels[2], twist[0], false);
     setTimeout(function(){
       spinning = false;
       spinBtn.disabled = false;
+      if (leverBtn) leverBtn.disabled = false;
       spinBtn.textContent = "↻ Spin again";
+      if (spinnerCard) { spinnerCard.classList.remove("is-spinning"); spinnerCard.classList.add("jackpot"); }
       showResult(topic, diff, twist);
-    }, reels[2].dur + 60);
-  });
+      confettiBurst(diff === "Hard");
+      setTimeout(function(){ if (spinnerCard) spinnerCard.classList.remove("jackpot"); }, 1600);
+    }, reels[2].dur + 80);
+  }
+  spinBtn.addEventListener("click", doSpin);
+  if (leverBtn) leverBtn.addEventListener("click", doSpin);
 
   /* Join message builder */
   var nameInput = $("#joinName"), yearSelect = $("#joinYear"), msgBox = $("#joinMsg");
@@ -2376,7 +2447,7 @@ document.addEventListener("DOMContentLoaded", function(){
   /* ============ 3D tilt + glare cards ============ */
   try {
     if (fine && !reduced) {
-      document.querySelectorAll(".domain, .principle, .team-card, .logo-card.alt, .stat").forEach(function(card){
+      document.querySelectorAll(".domain, .principle, .logo-card.alt, .stat").forEach(function(card){
         card.classList.add("tilt");
         var glare = document.createElement("span");
         glare.className = "glare"; glare.setAttribute("aria-hidden", "true");
@@ -2555,9 +2626,9 @@ document.addEventListener("scroll",onScroll,{passive:true}); onScroll();
 if(back) back.addEventListener("click",function(){window.scrollTo({top:0,behavior:reduced?"auto":"smooth"});});
 
 /* floating CSS cubes in section backgrounds */
-["#domains","#identity","#team","#events"].forEach(function(sel,i){
+["#domains","#identity","#events"].forEach(function(sel,i){
   var sec=$(sel); if(!sec) return;
-  [[6,12,54],[88,68,38],[78,8,28]].forEach(function(cfg,j){
+  [[91,6,36],[3,82,30],[86,86,44]].forEach(function(cfg,j){
     var c=document.createElement("span"); c.className="cube3d"; c.setAttribute("aria-hidden","true");
     c.style.left=cfg[0]+"%"; c.style.top=cfg[1]+"%"; c.style.width=cfg[2]+"px"; c.style.height=cfg[2]+"px";
     c.style.animationDelay=(i+j*1.3)+"s"; sec.appendChild(c);
@@ -2566,7 +2637,7 @@ if(back) back.addEventListener("click",function(){window.scrollTo({top:0,behavio
 
 /* spotlight cards */
 if(fine && !reduced){
-  $$(".domain,.principle,.team-card,.event,.logo-card").forEach(function(card){
+  $$(".domain,.principle,.event,.logo-card").forEach(function(card){
     card.classList.add("spot");
     card.addEventListener("pointermove",function(e){
       var r=card.getBoundingClientRect();
@@ -2586,7 +2657,7 @@ if(fine && !reduced){
   var ring=$("#cursorRing"), rx=-100,ry=-100,tx=-100,ty=-100,lastTrail=0;
   document.addEventListener("pointermove",function(e){
     tx=e.clientX; ty=e.clientY;
-    var hot=e.target.closest && e.target.closest("a,button,summary,.domain,.team-card");
+    var hot=e.target.closest && e.target.closest("a,button,summary,.domain");
     if(ring) ring.classList.toggle("big",!!hot);
     var now=performance.now();
     if(now-lastTrail>55){
